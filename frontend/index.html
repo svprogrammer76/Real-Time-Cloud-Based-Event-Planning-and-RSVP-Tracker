@@ -1,8 +1,119 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gather | Event RSVP</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><b>gather<span>.</span></b><small id="who"></small></header><main>
-<section id="auth" class="hero"><div><label>MAKE ROOM FOR WHAT MATTERS</label><h1>Bring people<br>together.</h1><p>Plan the moment. See every RSVP arrive.</p></div><div id="auth-root"></div></section>
-<div id="app" hidden><section class="banner"><div><label>YOUR PEOPLE, IN ONE PLACE</label><h1>Good things happen<br>when we gather.</h1></div><button id="logout" class="light">Log out</button></section>
-<section id="profile-section" class="hero"><div><label>YOUR PROFILE</label><h2>Complete your profile</h2><p>Sign-up only needs your username, role, email and password. Add or update your profile details here whenever you like.</p><p id="profile-identity" class="muted"></p></div><div><form id="profile-form"><input id="profile-name" name="name" placeholder="Display name" maxlength="80" required><textarea id="profile-bio" name="bio" placeholder="A little about you (optional)" maxlength="1000"></textarea><textarea id="profile-interests" name="interests" placeholder="Your interests (optional)" maxlength="500"></textarea><input id="profile-picture" name="profile_picture" type="url" placeholder="Profile picture URL (optional)" maxlength="500"><button>Save profile</button></form></div></section>
-<section id="host" class="hero" hidden><div><label>HOST SOMETHING</label><h2>Create an event</h2><form id="event-form"><input name="name" placeholder="Event name" required><select name="event_type"><option>OTHER</option><option>WORKSHOP</option><option>CONFERENCE</option><option>WEBINAR</option><option>MEETUP</option><option>COMMUNITY</option></select><textarea name="description" placeholder="Description"></textarea><input name="date" type="date" required><input name="time" type="time" required><input name="end_time" type="time"><input name="venue" placeholder="Venue" required><input name="online_link" placeholder="Online meeting URL (optional)"><input name="capacity" type="number" min="1" value="30" required><label>RSVP deadline</label><input name="deadline" type="datetime-local" required><button>Publish event</button></form></div><div><label>LIVE COUNTS · REFRESH EVERY 2 SECONDS</label><div id="metrics" class="counts"></div><h3>Your in-app notifications</h3><div id="notifications"></div></div></section>
-<section id="attendee" hidden><h2>My RSVPs</h2><div id="my-rsvps" class="cards"></div><h3>Notifications</h3><div id="attendee-notifications"></div></section><label>OPEN INVITATIONS</label><h2>Find your next thing.</h2><div id="events" class="cards"></div></div></main><aside id="toast"></aside><script type="module" src="/src/main.jsx"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f7f1">
+  <title>Gather | Event RSVP</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="auth-shell">
+    <header class="auth-header"><a class="brand" href="/">gather<span>.</span></a></header>
+    <main class="auth-main">
+      <section id="auth" class="auth-layout">
+        <div class="auth-story">
+          <span class="eyebrow">MAKE ROOM FOR WHAT MATTERS</span>
+          <h1>Bring people<br>together.</h1>
+          <p>Plan the moment. See every RSVP arrive.</p>
+          <div class="auth-note"><span class="note-dot"></span> A little more together, a lot less chasing.</div>
+        </div>
+        <div class="auth-form-wrap"><div id="auth-root"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="app" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar">
+      <a class="brand sidebar-brand" href="#dashboard">gather<span>.</span></a>
+      <div class="side-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="#dashboard" data-nav="dashboard"><span class="nav-icon">⌂</span><span>Overview</span></a>
+        <a href="#events" data-nav="events"><span class="nav-icon">◫</span><span>Explore events</span></a>
+        <a href="#my-rsvps" data-nav="my-rsvps" data-role="ATTENDEE" hidden><span class="nav-icon">✓</span><span>My RSVPs</span></a>
+        <a href="#create-event" data-nav="create-event" data-role="ORGANIZER" hidden><span class="nav-icon">＋</span><span>Create event</span></a>
+        <a href="#analytics" data-nav="analytics" data-role="ORGANIZER" hidden><span class="nav-icon">◴</span><span>Analytics</span></a>
+        <a href="#notifications" data-nav="notifications"><span class="nav-icon">♧</span><span>Notifications</span></a>
+      </nav>
+      <div class="side-caption side-caption-bottom">ACCOUNT</div>
+      <nav class="side-nav"><a href="#profile" data-nav="profile"><span class="nav-icon">◎</span><span>Profile</span></a></nav>
+      <div class="sidebar-footer">
+        <div class="user-avatar" id="avatar-initial">G</div>
+        <div class="user-meta"><strong id="sidebar-user">Your account</strong><span id="sidebar-role">Gather member</span></div>
+        <button id="logout" class="icon-button" type="button" aria-label="Log out" title="Log out">↗</button>
+      </div>
+    </aside>
+    <button id="sidebar-backdrop" class="sidebar-backdrop" type="button" aria-label="Close navigation" hidden></button>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button id="sidebar-toggle" class="menu-button" type="button" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span>Gather</span><b>/</b><strong id="page-title">Overview</strong></div>
+        <div class="topbar-user"><span class="online-dot"></span><span id="who"></span></div>
+      </header>
+
+      <main class="content-area">
+        <section id="page-dashboard" class="workspace-page" data-page="dashboard" data-title="Overview">
+          <div class="welcome-panel">
+            <div><span class="eyebrow">YOUR PEOPLE, IN ONE PLACE</span><h1 id="welcome-title">Good things happen<br>when we gather.</h1><p>Find your next event or bring your people together.</p></div>
+            <div class="welcome-mark" aria-hidden="true"><span>g</span><i></i><i></i><i></i></div>
+          </div>
+          <div class="section-heading"><div><span class="eyebrow">YOUR GATHER SPACE</span><h2>A quick look</h2></div></div>
+          <div class="summary-grid">
+            <article class="summary-card"><span class="summary-icon lime">◫</span><div><small>OPEN EVENTS</small><strong id="overview-events">—</strong></div><a href="#events" data-go="events">Browse <span>→</span></a></article>
+            <article class="summary-card"><span class="summary-icon peach">◎</span><div><small>YOUR ROLE</small><strong id="overview-role">Member</strong></div><span class="summary-note">Your Gather account</span></article>
+            <article class="summary-card"><span class="summary-icon blue">✦</span><div><small>MAKE IT YOURS</small><strong>Profile</strong></div><a href="#profile" data-go="profile">Add your details <span>→</span></a></article>
+          </div>
+          <div class="quick-panel"><div><span class="eyebrow">READY WHEN YOU ARE</span><h2>Make the next moment happen.</h2><p>Events, guest lists and updates are all in one place.</p></div><a class="primary-link" href="#events" data-go="events">Explore events <span>→</span></a></div>
+        </section>
+
+        <section id="page-events" class="workspace-page" data-page="events" data-title="Explore events" hidden>
+          <div class="section-heading page-intro"><div><span class="eyebrow">OPEN INVITATIONS</span><h1>Find your next thing.</h1><p>Discover what's happening and let the host know you're coming.</p></div></div>
+          <div id="events" class="cards"></div>
+        </section>
+
+        <section id="page-my-rsvps" class="workspace-page" data-page="my-rsvps" data-title="My RSVPs" data-role="ATTENDEE" hidden>
+          <div class="section-heading page-intro"><div><span class="eyebrow">YOUR PLANS</span><h1>My RSVPs</h1><p>Your event responses, all together.</p></div></div>
+          <div id="my-rsvps" class="cards"></div>
+        </section>
+
+        <section id="page-create-event" class="workspace-page" data-page="create-event" data-title="Create event" data-role="ORGANIZER" hidden>
+          <div class="section-heading page-intro"><div><span class="eyebrow">HOST SOMETHING</span><h1>Create an event</h1><p>Bring everyone together. You can update event details later.</p></div></div>
+          <div class="form-panel"><form id="event-form" class="event-form">
+            <div class="form-grid"><label>Event name<input name="name" placeholder="e.g. Sunday brunch" required></label>
+              <label>Event type<select name="event_type"><option>OTHER</option><option>WORKSHOP</option><option>CONFERENCE</option><option>WEBINAR</option><option>MEETUP</option><option>COMMUNITY</option></select></label>
+              <label class="full-field">Description<textarea name="description" placeholder="What should guests know?"></textarea></label>
+              <label>Date<input name="date" type="date" required></label><label>Start time<input name="time" type="time" required></label>
+              <label>End time <span class="optional-label">Optional</span><input name="end_time" type="time"></label>
+              <label>Venue<input name="venue" placeholder="Where are you meeting?" required></label>
+              <label>Capacity<input name="capacity" type="number" min="1" value="30" required></label>
+              <label>Online meeting link <span class="optional-label">Optional</span><input name="online_link" placeholder="https://..."></label>
+              <label>RSVP deadline<input name="deadline" type="datetime-local" required></label>
+            </div><div class="form-actions"><span>Guests will see event details as soon as you publish.</span><button class="primary-button">Publish event <span>→</span></button></div>
+          </form></div>
+        </section>
+
+        <section id="page-analytics" class="workspace-page" data-page="analytics" data-title="Analytics" data-role="ORGANIZER" hidden>
+          <div class="section-heading page-intro"><div><span class="eyebrow">A LIVE VIEW OF YOUR EVENTS</span><h1>Analytics</h1><p>RSVP totals and event activity update while you work.</p></div><span class="live-badge"><i></i> LIVE</span></div>
+          <div id="metrics" class="metrics-grid"></div>
+          <div class="info-panel"><span class="summary-icon lime">↗</span><div><strong>Keep an eye on the room</strong><p>Counts refresh automatically as people respond to your events.</p></div></div>
+        </section>
+
+        <section id="page-notifications" class="workspace-page" data-page="notifications" data-title="Notifications" hidden>
+          <div class="section-heading page-intro"><div><span class="eyebrow">WHAT'S NEW</span><h1>Notifications</h1><p>Invitations, reminders and event updates for you.</p></div></div>
+          <div id="notifications" class="notification-list"></div>
+        </section>
+
+        <section id="page-profile" class="workspace-page" data-page="profile" data-title="Profile" hidden>
+          <div class="section-heading page-intro"><div><span class="eyebrow">A LITTLE MORE YOU</span><h1>Your profile</h1><p>Your account works without these details. Add them now or come back any time.</p></div></div>
+          <div class="profile-panel"><div class="profile-aside"><div class="profile-avatar" id="profile-avatar">G</div><h2 id="profile-display-name">Complete your profile</h2><p id="profile-identity" class="muted"></p><div class="profile-tip"><span>✦</span><p>Your username and role came from signup. The details here are yours to fill in.</p></div></div>
+            <form id="profile-form" class="profile-form"><label>Display name<input id="profile-name" name="name" placeholder="How should we call you?" maxlength="80" required></label><label>About you <span class="optional-label">Optional</span><textarea id="profile-bio" name="bio" placeholder="A little about you" maxlength="1000"></textarea></label><label>Interests <span class="optional-label">Optional</span><textarea id="profile-interests" name="interests" placeholder="What do you enjoy?" maxlength="500"></textarea></label><label>Profile picture URL <span class="optional-label">Optional</span><input id="profile-picture" name="profile_picture" type="url" placeholder="https://..."></label><button class="primary-button">Save profile <span>→</span></button></form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <aside id="toast" role="status" aria-live="polite"></aside>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
